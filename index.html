@@ -280,7 +280,7 @@ var LIBS={
   pdfjs:[CDN+'pdf.js/3.11.174/pdf.min.js'],
   pdflib:[CDN+'pdf-lib/1.17.1/pdf-lib.min.js'],
   jszip:[CDN+'jszip/3.10.1/jszip.min.js'],
-  heic:[CDN+'heic2any/0.0.4/heic2any.min.js']
+  heic:['https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js'] /* 최신 아이폰 HEIC(톤 매핑 tmap 포함)까지 여는 libheif 기반. 예전 heic2any 0.0.4 는 ERR_LIBHEIF 로 실패했다 */
 };
 var WORKER=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
 var loaded={};
@@ -491,8 +491,8 @@ async function loadBitmap(it){
   try{return await mk(it.file)}catch(e){
     if(it.kind!=='heic')throw new Error('이미지를 열 수 없어요: '+it.name);
     await loadLib('heic');
-    var out=await window.heic2any({blob:it.file,toType:'image/jpeg',quality:.95});
-    return await mk(Array.isArray(out)?out[0]:out);
+    try{return await window.HeicTo({blob:it.file,type:'bitmap'})}
+    catch(e2){throw new Error('이 HEIC 사진은 열 수 없어요: '+it.name)}
   }
 }
 function smallThumb(c){
