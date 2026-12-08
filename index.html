@@ -806,7 +806,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeAll);
 render();
 /* ---------- 오디오 추출 ---------- */
 // 받기 서버 주소(집 아이맥의 Tailscale Funnel). 비어 있으면 '쉬는 중'으로 보인다. 비밀번호는 서버에만 있다.
-var YT_API='';
+var YT_API='https://home-imac.taildf938a.ts.net';
 if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))YT_API=new URLSearchParams(location.search).get('ytapi')||YT_API;
 var PWKEY='imgconv-yt-pw',yt={fmt:'mp3',busy:false,seq:0,tab:'file'};
 function store(v){try{if(v===null)localStorage.removeItem(PWKEY);else if(v!==undefined)localStorage.setItem(PWKEY,v);return localStorage.getItem(PWKEY)||''}catch(e){return ''}}
