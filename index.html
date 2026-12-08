@@ -160,6 +160,22 @@ progress::-moz-progress-bar{background:var(--ink);border-radius:999px}
 .foot svg{width:13px;height:13px;flex:none;margin-right:-6px}
 .foot a{text-decoration:none;border-bottom:1px solid var(--line)}
 
+/* 메뉴 · 유튜브 소리 */
+.menu{margin:0 auto 16px;max-width:360px}
+.field{width:100%;min-height:54px;padding:0 20px;border:1.5px solid transparent;border-radius:999px;background:var(--fill);color:var(--fg);font-family:inherit;font-size:16px}
+.field::placeholder{color:var(--fg3)}
+.field:focus{outline:none;border-color:var(--ink);background:var(--panel)}
+.vid{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;padding:10px;border-radius:20px;background:var(--fill)}
+.vid img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--panel);display:block}
+.vid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;line-height:1.4}
+.vid span{font-size:13px;color:var(--fg2)}
+.link{align-self:flex-start;min-height:36px;border:0;background:none;padding:0 4px;font-size:13px;color:var(--fg2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rest{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 0 18px}
+.rest b{font-size:20px;letter-spacing:-.03em}
+.rest p{margin:0 0 10px;color:var(--fg2);word-break:keep-all}
+a.go{display:grid;place-items:center;text-decoration:none}
+.acts a.go{flex:1 1 200px}
+
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -192,6 +208,8 @@ progress::-moz-progress-bar{background:var(--ink);border-radius:999px}
     </div>
     <picture class="art-wrap"><source srcset="assets/logo-dark.png" media="(prefers-color-scheme: dark)"><img class="art" src="assets/logo.png" width="640" height="463" alt="" decoding="async"></picture>
   </section>
+
+  <div class="menu"><div class="seg" id="menu" role="radiogroup" aria-label="메뉴"></div></div>
 
   <section class="panel" id="win" aria-label="변환">
     <div class="pad">
@@ -268,7 +286,57 @@ progress::-moz-progress-bar{background:var(--ink);border-radius:999px}
     </div>
   </section>
 
-  <p class="foot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5.500" width="7" height="5" rx="1.200"/><path d="M4 5.500V4a2 2 0 0 1 4 0v1.500"/></svg><span>파일은 이 기기 안에서만 처리하고 어디로도 보내지 않아요</span><span><a href="https://www.saysiot.com/" target="_blank" rel="noopener">사이시옷</a>이 만들었어요</span></p>
+  <section class="panel" id="yt" aria-label="유튜브 소리" hidden>
+    <div class="pad">
+
+      <div class="rest" id="ytRest" hidden>
+        <b id="ytRestH">확인하는 중…</b>
+        <p id="ytRestP"></p>
+        <button class="ghost" id="ytRetry" type="button" hidden>다시 확인</button>
+      </div>
+
+      <form class="col" id="ytForm" hidden novalidate>
+        <div id="ytPwBox">
+          <p class="lbl">비밀번호</p>
+          <input class="field" id="ytPw" type="password" autocomplete="current-password" placeholder="받은 비밀번호" aria-label="비밀번호">
+        </div>
+        <div>
+          <p class="lbl">유튜브 링크</p>
+          <input class="field" id="ytUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…" aria-label="유튜브 링크">
+        </div>
+        <div class="vid" id="ytVid" hidden><img id="ytThumb" src="assets/favicon.png" alt=""><div><b id="ytTitle"></b><span id="ytMeta"></span></div></div>
+        <div>
+          <p class="lbl">파일 형식</p>
+          <div class="seg" id="ytFmt" role="radiogroup" aria-label="파일 형식"></div>
+          <p class="help">mp3는 가볍고, wav는 편집용이라 용량이 커요. 2시간까지의 영상을 받을 수 있어요.</p>
+        </div>
+        <p class="note bad" id="ytErr" role="alert" hidden></p>
+        <button class="go" id="ytGo" type="submit">소리 받기</button>
+        <p class="help">내 영상이거나 사용 허락을 받은 영상만 받아 주세요.</p>
+        <button class="link" id="ytForget" type="button" hidden>비밀번호 다시 넣기</button>
+      </form>
+
+      <div class="prog" id="ytProg" hidden>
+        <progress id="ytBar" max="100" value="0" aria-label="받기 진행률"></progress>
+        <p id="ytProgTxt" aria-live="polite">준비하는 중…</p>
+      </div>
+
+      <div class="done col" id="ytDone" hidden>
+        <div class="okrow">
+          <div class="ok"><svg viewBox="0 0 26 26" fill="none" stroke="#363636" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 13.500 10.500 18.500 20.500 8"/></svg></div>
+          <div><h2>다 됐어요</h2><p class="sub" id="ytDoneS"></p></div>
+        </div>
+        <p class="note">5분 안에 받아 주세요. 카카오톡 안에서 열었다면 Safari나 Chrome에서 열어야 저장돼요.</p>
+        <div class="acts">
+          <a class="go" id="ytSave" href="#">파일 받기</a>
+          <button class="ghost" id="ytAgain" type="button">처음부터</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <p class="foot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5.500" width="7" height="5" rx="1.200"/><path d="M4 5.500V4a2 2 0 0 1 4 0v1.500"/></svg><span id="footTxt">파일은 이 기기 안에서만 처리하고 어디로도 보내지 않아요</span><span><a href="https://www.saysiot.com/" target="_blank" rel="noopener">사이시옷</a>이 만들었어요</span></p>
 </main>
 
 <script>
@@ -676,6 +744,92 @@ $('#opts').addEventListener('toggle',placeAll);
 window.addEventListener('resize',placeAll);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeAll);
 render();
+/* ---------- 유튜브 소리 ---------- */
+// 받기 서버 주소(집 아이맥의 Tailscale Funnel). 비어 있으면 '쉬는 중'으로 보인다. 비밀번호는 서버에만 있다.
+var YT_API='';
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))YT_API=new URLSearchParams(location.search).get('ytapi')||YT_API;
+var PWKEY='imgconv-yt-pw',yt={fmt:'mp3',busy:false,seq:0,tab:'file'};
+function store(v){try{if(v===null)localStorage.removeItem(PWKEY);else if(v!==undefined)localStorage.setItem(PWKEY,v);return localStorage.getItem(PWKEY)||''}catch(e){return ''}}
+function ytShow(id){['#ytRest','#ytForm','#ytProg','#ytDone'].forEach(function(s){$(s).hidden=s!==id});if(id==='#ytForm'){var has=!!store();$('#ytPwBox').hidden=has;$('#ytForget').hidden=!has;placeInd($('#ytFmt'))}}
+function ytErr(t){$('#ytErr').textContent=t||'';$('#ytErr').hidden=!t}
+function ytRestMsg(head,body,retry){$('#ytRestH').textContent=head;$('#ytRestP').textContent=body;$('#ytRetry').hidden=!retry;ytShow('#ytRest')}
+async function ytCall(path,body){
+  var o={signal:AbortSignal.timeout(60000)},r,j;
+  if(body){o.method='POST';o.headers={'Content-Type':'application/json','X-Password':encodeURIComponent(store()||$('#ytPw').value.trim())};o.body=JSON.stringify(body)}
+  try{r=await fetch(YT_API+path,o);j=await r.json()}catch(e){throw new Error('받는 컴퓨터와 연결이 끊겼어요. 잠시 뒤에 다시 해 주세요')}
+  if(!r.ok){if(r.status===401){store(null);ytShow('#ytForm')}throw new Error(j.error||'문제가 생겼어요')}
+  return j;
+}
+async function ytWake(){
+  if(yt.busy||!$('#ytDone').hidden)return;
+  ytRestMsg('확인하는 중…','',false);
+  try{
+    if(!YT_API)throw 0;
+    var r=await fetch(YT_API+'/ping',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw 0;
+    ytShow('#ytForm');
+  }catch(e){ytRestMsg('지금은 쉬는 중이에요','받아 주는 컴퓨터가 꺼져 있어요. 나중에 다시 들러 주세요.',true)}
+}
+function ytFmtSeg(){seg($('#ytFmt'),[{v:'mp3',t:'mp3'},{v:'wav',t:'wav'}],yt.fmt,function(v){yt.fmt=v;ytFmtSeg()})}
+function ytLen(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+async function ytLook(){
+  var url=$('#ytUrl').value.trim(),n=++yt.seq;
+  $('#ytVid').hidden=true;ytErr('');
+  if(!url||!(store()||$('#ytPw').value.trim()))return;
+  try{
+    var i=await ytCall('/info',{url:url});
+    if(n!==yt.seq)return;
+    store($('#ytPw').value.trim()||undefined);$('#ytPw').value='';ytShow('#ytForm');
+    $('#ytThumb').src=i.thumbnail||'assets/favicon.png';$('#ytTitle').textContent=i.title;
+    $('#ytMeta').textContent=[i.uploader,ytLen(i.duration)].filter(Boolean).join(' · ');$('#ytVid').hidden=false;
+  }catch(e){if(n===yt.seq)ytErr(e.message)}
+}
+async function ytRun(ev){
+  ev.preventDefault();
+  var url=$('#ytUrl').value.trim(),pw=$('#ytPw').value.trim();
+  if(!store()&&!pw)return ytErr('비밀번호를 넣어 주세요');
+  if(!url)return ytErr('유튜브 링크를 넣어 주세요');
+  if(yt.busy)return;
+  yt.busy=true;yt.seq++;ytErr('');$('#ytGo').disabled=true;
+  try{
+    var id=(await ytCall('/jobs',{url:url,format:yt.fmt})).id;
+    store(pw||undefined);$('#ytPw').value='';
+    ytShow('#ytProg');$('#ytBar').value=0;$('#ytProgTxt').textContent='준비하는 중…';
+    for(;;){
+      await new Promise(function(r){setTimeout(r,900)});
+      var j=await ytCall('/jobs/'+id);
+      if(j.state==='error')throw new Error(j.error);
+      if(j.state==='downloading'){$('#ytBar').value=j.percent;$('#ytProgTxt').textContent='가져오는 중 '+j.percent+'%'}
+      if(j.state==='converting'){$('#ytBar').removeAttribute('value');$('#ytProgTxt').textContent=yt.fmt+'로 바꾸는 중…'}
+      if(j.state==='done'){
+        $('#ytDoneS').textContent=j.filename+' · '+(j.size/1048576).toFixed(j.size<10485760?1:0)+'MB';
+        $('#ytSave').href=YT_API+'/files/'+id;ytShow('#ytDone');break;
+      }
+    }
+  }catch(e){ytShow('#ytForm');ytErr(e.message)}
+  yt.busy=false;$('#ytGo').disabled=false;
+}
+var HEAD={file:$('.hero h1').innerHTML,lede:$('.lede').innerHTML,foot:$('#footTxt').textContent};
+function setTab(t){
+  yt.tab=t;var on=t==='yt';
+  $('#win').hidden=on;$('#yt').hidden=!on;
+  $('.hero h1').innerHTML=on?'<span class="mark">영상에서,</span><br>소리만.':HEAD.file;
+  $('.lede').innerHTML=on?'유튜브 링크를 넣으면 mp3나 wav로 받아요.<br>비밀번호를 받은 분만 쓸 수 있어요.':HEAD.lede;
+  $('#footTxt').textContent=on?'링크는 사이시옷의 컴퓨터로 보내고, 만든 파일은 보낸 뒤 지워요':HEAD.foot;
+  menuSeg();history.replaceState(null,'',location.pathname+location.search+(on?'#youtube':''));
+  if(on)ytWake();else placeAll();
+}
+function menuSeg(){seg($('#menu'),[{v:'file',t:'파일 변환'},{v:'yt',t:'유튜브 소리'}],yt.tab,setTab)}
+$('#ytForm').addEventListener('submit',ytRun);
+$('#ytRetry').addEventListener('click',ytWake);
+$('#ytAgain').addEventListener('click',function(){$('#ytUrl').value='';$('#ytVid').hidden=true;ytErr('');ytShow('#ytForm')});
+$('#ytForget').addEventListener('click',function(){store(null);ytShow('#ytForm')});
+var ytT;$('#ytUrl').addEventListener('input',function(){clearTimeout(ytT);ytT=setTimeout(ytLook,500)});
+$('#ytPw').addEventListener('change',function(){if($('#ytUrl').value.trim())ytLook()});
+document.addEventListener('drop',function(e){if(yt.tab==='yt'&&e.dataTransfer&&e.dataTransfer.files.length)setTab('file')});
+window.addEventListener('resize',function(){placeInd($('#menu'));placeInd($('#ytFmt'))});
+ytFmtSeg();menuSeg();if(location.hash==='#youtube')setTab('yt');
+if(document.fonts)document.fonts.ready.then(function(){placeInd($('#menu'));placeInd($('#ytFmt'))});
+
 window.__imgconv={state:state,addFiles:addFiles,convert:convert};
 })();
 </script>
