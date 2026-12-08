@@ -204,7 +204,7 @@ a.go{display:grid;place-items:center;text-decoration:none}
   <section class="hero">
     <div>
       <h1><span class="mark">문서가 사진으로,</span><br>사진이 문서로.</h1>
-      <p class="lede">PDF, JPG, PNG, WebP, HEIC를 서로 바꿔요.<br>파일은 이 기기 밖으로 전송되지 않아요.</p>
+      <p class="lede">PDF, JPG, PNG, WebP, HEIC를 서로 바꾸고, WEBM 영상은 MP4로 바꿔요.<br>파일은 이 기기 밖으로 전송되지 않아요.</p>
     </div>
     <picture class="art-wrap"><source srcset="assets/logo-dark.png" media="(prefers-color-scheme: dark)"><img class="art" src="assets/logo.png" width="640" height="463" alt="" decoding="async"></picture>
   </section>
@@ -219,9 +219,9 @@ a.go{display:grid;place-items:center;text-decoration:none}
         <span class="dot"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5v13M8.500 13 14 18.500 19.500 13M5 23h18"/></svg></span>
         <b>파일을 여기에 놓으세요</b>
         <span>또는 눌러서 고르기</span>
-        <span class="chips" aria-hidden="true"><i>PDF</i><i>JPG</i><i>PNG</i><i>WebP</i><i>HEIC</i></span>
+        <span class="chips" aria-hidden="true"><i>PDF</i><i>JPG</i><i>PNG</i><i>WebP</i><i>HEIC</i><i>WEBM</i></span>
       </button>
-      <input type="file" id="pick" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp,.avif,application/pdf,image/*">
+      <input type="file" id="pick" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp,.avif,.webm,application/pdf,image/*,video/webm">
 
       <!-- 파일을 올린 뒤 -->
       <div id="edit" class="col" hidden>
@@ -339,6 +339,7 @@ a.go{display:grid;place-items:center;text-decoration:none}
   <p class="foot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="5.500" width="7" height="5" rx="1.200"/><path d="M4 5.500V4a2 2 0 0 1 4 0v1.500"/></svg><span id="footTxt">파일은 이 기기 안에서만 처리하고 어디로도 보내지 않아요</span><span><a href="https://www.saysiot.com/" target="_blank" rel="noopener">사이시옷</a>이 만들었어요</span></p>
 </main>
 
+<script type="importmap">{"imports":{"mediabunny":"https://cdn.jsdelivr.net/npm/mediabunny@1.66.3/dist/bundles/mediabunny.min.mjs"}}</script>
 <script>
 (function(){
 'use strict';
@@ -362,7 +363,8 @@ function loadLib(name){
 }
 
 var MIME={jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
-var LABEL={pdf:'PDF',jpg:'JPG',png:'PNG',webp:'WebP'};
+var LABEL={pdf:'PDF',jpg:'JPG',png:'PNG',webp:'WebP',mp4:'MP4'};
+var AAC_URL='https://cdn.jsdelivr.net/npm/@mediabunny/aac-encoder@1.66.3/dist/bundles/mediabunny-aac-encoder.min.mjs'; /* 브라우저에 AAC 인코더가 없을 때만 */
 var IMGEXT={jpg:'jpg',jpeg:'jpg',png:'png',webp:'webp',heic:'heic',heif:'heic',gif:'gif',bmp:'bmp',avif:'avif'};
 var MAXPX=16000000; /* 아이폰 캔버스 한도(약 1677만 화소) 안쪽 */
 var state={files:[],target:'pdf',picked:false,merge:true,dpi:150,q:90,paper:'orig',view:'edit',results:[],cancel:false,noSave:false};
@@ -389,6 +391,7 @@ function baseOf(name){name=name.replace(/[\\/]/g,'_');var i=name.lastIndexOf('.'
 function kindOf(f){
   var ext=(f.name.split('.').pop()||'').toLowerCase();
   if(f.type==='application/pdf'||ext==='pdf')return 'pdf';
+  if(f.type==='video/webm'||ext==='webm')return 'webm';
   if(IMGEXT[ext])return IMGEXT[ext];
   if(/^image\/(jpeg|png|webp|heic|heif|gif|bmp|avif)$/.test(f.type))return IMGEXT[f.type.slice(6)];
   return null;
@@ -409,17 +412,29 @@ function note(text,bad){var m=$('#msg');m.textContent=text;m.className='note'+(b
 /* ---------- 파일 올리기 ---------- */
 function addFiles(list){
   if(state.view!=='edit')return;
-  var bad=[];
+  var bad=[],mixed=false;
   Array.prototype.forEach.call(list,function(f){
     var k=kindOf(f);
     if(!k){bad.push(f.name);return}
+    if(state.files.length&&(k==='webm')!==(state.files[0].kind==='webm')){mixed=true;return}
     var it={id:++uid,file:f,kind:k,name:f.name,base:baseOf(f.name),size:f.size,thumb:null,pages:null,err:null,doc:null};
-    if(k!=='pdf'&&k!=='heic'){it.thumb=URL.createObjectURL(f)}
+    if(k!=='pdf'&&k!=='heic'&&k!=='webm'){it.thumb=URL.createObjectURL(f)}
     state.files.push(it);
     if(k==='pdf')probePdf(it);
+    if(k==='webm')probeVideo(it);
   });
   if(bad.length)note('지원하지 않는 파일이에요: '+bad.slice(0,3).join(', ')+(bad.length>3?' 외 '+(bad.length-3)+'개':''),true);
+  if(mixed&&!bad.length)note('영상은 영상끼리, 문서와 사진은 따로 넣어 주세요.',true);
   syncTarget();render();
+}
+function probeVideo(it){
+  /* 첫 장면으로 작은 미리보기. 브라우저가 못 열면 글자(WEBM)로 둔다 */
+  var v=document.createElement('video'),u=URL.createObjectURL(it.file),over=false;
+  function end(){if(over)return;over=true;URL.revokeObjectURL(u);v.removeAttribute('src');v.load();if(state.view==='edit'&&state.files.indexOf(it)>=0)render()}
+  v.muted=true;v.preload='auto';v.playsInline=true;
+  v.onloadeddata=function(){try{var c=document.createElement('canvas'),k=Math.min(1,240/Math.max(v.videoWidth,v.videoHeight));
+    c.width=Math.max(1,Math.round(v.videoWidth*k));c.height=Math.max(1,Math.round(v.videoHeight*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);it.thumb=c.toDataURL('image/jpeg',.7)}catch(e){}end()};
+  v.onerror=end;setTimeout(end,8000);v.src=u;
 }
 async function openPdf(it){
   if(it.doc)return it.doc;
@@ -454,11 +469,13 @@ function reset(){
 
 /* ---------- 형식 선택 ---------- */
 function valid(){return state.files.filter(function(f){return !f.err})}
+function isVideo(){var v=valid();return v.length>0&&v[0].kind==='webm'}
 function allowed(){
+  if(isVideo())return ['mp4'];
   var v=valid();var onlyPdf=v.length>0&&v.every(function(f){return f.kind==='pdf'});
   return onlyPdf?['jpg','png','webp']:['pdf','jpg','png','webp'];
 }
-function suggest(){var v=valid();return v.length&&v.every(function(f){return f.kind==='pdf'})?'jpg':'pdf'}
+function suggest(){if(isVideo())return 'mp4';var v=valid();return v.length&&v.every(function(f){return f.kind==='pdf'})?'jpg':'pdf'}
 function syncTarget(){
   var a=allowed();
   if(!state.picked||a.indexOf(state.target)<0)state.target=suggest();
@@ -505,7 +522,9 @@ function render(){
     var showMerge=state.target==='pdf'&&c.files>1;
     $('#mergeBox').hidden=!showMerge;
     if(showMerge)seg($('#mergeSeg'),[{v:true,t:'하나로 만들기'},{v:false,t:'따로 만들기'}],state.merge,function(m){state.merge=m;render()});
+    $('#opts').hidden=state.target==='mp4';
     $('#sum').textContent=!c.files?'변환할 수 있는 파일이 없어요.':
+      state.target==='mp4'?'영상 '+c.files+'개 → MP4 '+c.files+'개 · 길면 몇 분 걸려요':
       state.target==='pdf'?(showMerge&&!state.merge?c.files+'개 파일 → PDF '+c.files+'개':c.files+'개 파일 → PDF 1개'+(c.unknown?'':' ('+c.n+'쪽)')):
       ((c.unknown?'…':c.n)+'장 → '+T+' '+(c.unknown?'…':c.n)+'개');
     $('#go').disabled=!c.files;
@@ -578,12 +597,53 @@ async function convert(){
   var items=valid(),target=state.target,errors=[],results=[];
   state.view='busy';state.cancel=false;render();$('#progTxt').textContent='준비하는 중…';$('#fill').value=0;
   try{
-    if(target==='pdf')results=await toPdf(items,errors);else results=await toImages(items,target,errors);
+    if(target==='mp4')results=await toMp4(items,errors);else if(target==='pdf')results=await toPdf(items,errors);else results=await toImages(items,target,errors);
   }catch(e){
     if(e.message==='cancel'){state.view='edit';render();return}
     errors.push(e.message||String(e));
   }
   state.results=results;state.errors=errors;state.view='done';state.noSave=false;renderDone();render();
+}
+async function toMp4(items,errors){
+  if(typeof VideoEncoder==='undefined'||typeof VideoDecoder==='undefined')throw new Error('이 브라우저에서는 영상 변환이 안 돼요. 최신 Chrome이나 Safari에서 열어 주세요.');
+  var M;
+  try{M=await import('mediabunny');
+    if(!(await M.canEncodeAudio('aac'))){var A=await import(AAC_URL);A.registerAacEncoder()}
+  }catch(e){throw new Error('라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')}
+  var out=[],used={},n=items.length;
+  for(var i=0;i<n;i++){var it=items[i];chk();
+    var label=n>1?' · '+(i+1)+' / '+n:'';
+    $('#fill').value=0;$('#progTxt').textContent='영상을 여는 중'+label;
+    try{
+      var input=new M.Input({source:new M.BlobSource(it.file),formats:M.ALL_FORMATS});
+      var vt=await input.getPrimaryVideoTrack();
+      if(!vt)throw new Error('영상이 없는 파일이에요');
+      var w=vt.getDisplayWidth?await vt.getDisplayWidth():vt.displayWidth,hh=vt.getDisplayHeight?await vt.getDisplayHeight():vt.displayHeight;
+      /* 용량: 원본의 1.5배를 기준으로(H.264 는 WEBM 보다 비트가 더 든다), 해상도에 비해 지나치게 크거나 작지 않게 */
+      var dur=await input.computeDuration(),src=dur>0?it.size*8/dur:0;
+      var video={codec:'avc',bitrate:Math.round(Math.max(1000000,Math.min(src*1.5||Infinity,w*hh*4.5)))};
+      if(w%2||hh%2){video.width=w-w%2;video.height=hh-hh%2;video.fit='fill'} /* H.264 는 가로·세로가 짝수여야 한다 */
+      var output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+      var job=await M.Conversion.init({input:input,output:output,video:video,audio:{codec:'aac'}});
+      var lost=(job.discardedTracks||[]).filter(function(d){return d.reason!=='discarded_by_user'});
+      if(!job.isValid||lost.length){
+        var snd=lost.some(function(d){return d.track&&d.track.type==='audio'});
+        throw new Error(snd?'소리를 옮길 수 없는 파일이에요':'이 브라우저에서 바꿀 수 없는 영상이에요');
+      }
+      job.onProgress=function(p){var pc=Math.min(100,Math.round(p*100));$('#fill').value=pc;$('#progTxt').textContent='MP4로 바꾸는 중 '+pc+'%'+label};
+      state.job=job;
+      try{chk();await job.execute()}finally{state.job=null}
+      chk();
+      var blob=new Blob([output.target.buffer],{type:'video/mp4'});
+      out.push({name:uniq(it.base+'.mp4',used),blob:blob,size:blob.size,thumb:it.thumb});
+    }catch(e){
+      if(state.cancel)throw new Error('cancel');
+      console.warn(e);
+      errors.push(it.name+': '+(/[가-힣]/.test(e.message||'')?e.message:'바꾸지 못했어요. 파일이 크면 컴퓨터에서 해 주세요'));
+    }
+    await tick();
+  }
+  return out;
 }
 async function toImages(items,target,errors){
   var total=0,used={},out=[],done=0;
@@ -688,7 +748,7 @@ function renderDone(){
   var res=$('#res');
   res.replaceChildren.apply(res,r.map(function(x){
     return h('div',{class:'card'},
-      h('div',{class:'pic'},x.thumb?h('img',{src:x.thumb,alt:x.name}):'PDF'),
+      h('div',{class:'pic'},x.thumb?h('img',{src:x.thumb,alt:x.name}):x.name.split('.').pop().toUpperCase()),
       h('div',{class:'nm',title:x.name},x.name),h('div',{class:'sz'},fmtSize(x.size)),
       h('button',{type:'button',onclick:function(){saveFile(x.name,x.blob)}},'받기'));
   }));
@@ -730,7 +790,7 @@ $('#drop').addEventListener('click',function(){pick.click()});
 $('#more').addEventListener('click',function(){pick.click()});
 pick.addEventListener('change',function(){addFiles(pick.files);pick.value=''});
 $('#go').addEventListener('click',convert);
-$('#cancel').addEventListener('click',function(){state.cancel=true});
+$('#cancel').addEventListener('click',function(){state.cancel=true;if(state.job)state.job.cancel()});
 $('#again').addEventListener('click',reset);
 $('#dlAll').addEventListener('click',saveAll);
 $('#q').addEventListener('input',function(e){state.q=+e.target.value;$('#qv').textContent=state.q;saveOpts()});
