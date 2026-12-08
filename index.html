@@ -160,7 +160,7 @@ progress::-moz-progress-bar{background:var(--ink);border-radius:999px}
 .foot svg{width:13px;height:13px;flex:none;margin-right:-6px}
 .foot a{text-decoration:none;border-bottom:1px solid var(--line)}
 
-/* 메뉴 · 유튜브 소리 */
+/* 메뉴 · 오디오 추출 */
 .menu{margin:0 auto 16px;max-width:360px}
 .field{width:100%;min-height:54px;padding:0 20px;border:1.5px solid transparent;border-radius:999px;background:var(--fill);color:var(--fg);font-family:inherit;font-size:16px}
 .field::placeholder{color:var(--fg3)}
@@ -286,7 +286,7 @@ a.go{display:grid;place-items:center;text-decoration:none}
     </div>
   </section>
 
-  <section class="panel" id="yt" aria-label="유튜브 소리" hidden>
+  <section class="panel" id="yt" aria-label="오디오 추출" hidden>
     <div class="pad">
 
       <div class="rest" id="ytRest" hidden>
@@ -744,7 +744,7 @@ $('#opts').addEventListener('toggle',placeAll);
 window.addEventListener('resize',placeAll);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeAll);
 render();
-/* ---------- 유튜브 소리 ---------- */
+/* ---------- 오디오 추출 ---------- */
 // 받기 서버 주소(집 아이맥의 Tailscale Funnel). 비어 있으면 '쉬는 중'으로 보인다. 비밀번호는 서버에만 있다.
 var YT_API='';
 if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))YT_API=new URLSearchParams(location.search).get('ytapi')||YT_API;
@@ -818,7 +818,7 @@ function setTab(t){
   menuSeg();history.replaceState(null,'',location.pathname+location.search+(on?'#youtube':''));
   if(on)ytWake();else placeAll();
 }
-function menuSeg(){seg($('#menu'),[{v:'file',t:'파일 변환'},{v:'yt',t:'유튜브 소리'}],yt.tab,setTab)}
+function menuSeg(){seg($('#menu'),[{v:'file',t:'파일 변환'},{v:'yt',t:'오디오 추출'}],yt.tab,setTab)}
 $('#ytForm').addEventListener('submit',ytRun);
 $('#ytRetry').addEventListener('click',ytWake);
 $('#ytAgain').addEventListener('click',function(){$('#ytUrl').value='';$('#ytVid').hidden=true;ytErr('');ytShow('#ytForm')});
