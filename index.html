@@ -816,7 +816,7 @@ function ytRestMsg(head,body,retry){$('#ytRestH').textContent=head;$('#ytRestP')
 async function ytCall(path,body){
   var o={signal:AbortSignal.timeout(60000)},r,j;
   if(body){o.method='POST';o.headers={'Content-Type':'application/json','X-Password':encodeURIComponent(store()||$('#ytPw').value.trim())};o.body=JSON.stringify(body)}
-  try{r=await fetch(YT_API+path,o);j=await r.json()}catch(e){throw new Error('받는 컴퓨터와 연결이 끊겼어요. 잠시 뒤에 다시 해 주세요')}
+  try{r=await fetch(YT_API+path,o);j=await r.json()}catch(e){throw new Error('서버 컴퓨터와 연결이 끊겼어요. 잠시 뒤에 다시 해 주세요')}
   if(!r.ok){if(r.status===401){store(null);ytShow('#ytForm')}throw new Error(j.error||'문제가 생겼어요')}
   return j;
 }
@@ -827,7 +827,7 @@ async function ytWake(){
     if(!YT_API)throw 0;
     var r=await fetch(YT_API+'/ping',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw 0;
     ytShow('#ytForm');
-  }catch(e){ytRestMsg('지금은 쉬는 중이에요','받아 주는 컴퓨터가 꺼져 있어요. 나중에 다시 들러 주세요.',true)}
+  }catch(e){ytRestMsg('지금은 쉬는 중이에요','서버 컴퓨터가 꺼져 있어요. 나중에 다시 들러 주세요.',true)}
 }
 function ytFmtSeg(){seg($('#ytFmt'),[{v:'mp3',t:'mp3'},{v:'wav',t:'wav'}],yt.fmt,function(v){yt.fmt=v;ytFmtSeg()})}
 function ytLen(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
